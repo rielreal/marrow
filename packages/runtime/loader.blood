@@ -6843,6 +6843,8 @@ priv fn svc_dispatch_world_read(
         svc_wr_loaded_chunks(bh, in_bytes, out_ptr, out_cap)
     } else if op >= marrow.OP_WR_SAVED_REGIONS_REQ && op <= marrow.OP_WR_TERRAIN_PREVIEW_INFO {
         svc_wr_world_query(bh, jh, mod_slot, op, in_bytes, out_ptr, out_cap)
+    } else if op >= marrow.OP_WR_COMPONENT_READ && op <= marrow.OP_WR_ITEM_TEXT_FOR {
+        svc_wr_item_comp(bh, op, in_bytes, out_ptr, out_cap)
     } else {
         abi_vtable.SVC_ERR_UNKNOWN_OP
     }
@@ -7798,6 +7800,8 @@ priv fn svc_dispatch_world_write(
         let ok: bool = rtw_entity_set_velocity(mut b_sl[0u64], entity, vx, vy, vz)
         rt_box_put<HostBridge>(bh, move b_bx)
         svc_reply_bool(out_ptr, out_cap, ok)
+    } else if op == marrow.OP_WW_COMPONENT_MERGE || op == marrow.OP_WW_PLAYER_SLOT_CONTAINER_EXTRACT {
+        svc_ww_item_comp(bh, op, in_bytes, out_ptr, out_cap)
     } else {
         abi_vtable.SVC_ERR_UNKNOWN_OP
     }
@@ -8165,6 +8169,8 @@ priv fn svc_dispatch_decoded(
             || op == marrow.OP_UI_MENU_TITLE_KEY
             || op == marrow.OP_UI_PLAYER_TAB_ENTRY
             || op == marrow.OP_UI_PLAYER_TAB_TEXT
+            || op == marrow.OP_UI_MENU_ITEM_META
+            || op == marrow.OP_UI_COMPONENT_INTERN_CLIENT
         {
             if bh == 0u64 {
                 return abi_vtable.SVC_ERR_UNSUPPORTED
@@ -8200,6 +8206,10 @@ priv fn svc_dispatch_decoded(
                 || op == marrow.OP_UI_RECIPE_INGREDIENT
             {
                 svc_dispatch_ui_recipes(bh, op, in_bytes, out_ptr, out_cap)
+            } else if op == marrow.OP_UI_MENU_ITEM_META
+                || op == marrow.OP_UI_COMPONENT_INTERN_CLIENT
+            {
+                svc_ui_item_comp(bh, op, in_bytes, out_ptr, out_cap)
             } else if op == marrow.OP_UI_OPEN_LOCAL_SCREEN {
                 if in_bytes.len() != 4u64 { return abi_vtable.SVC_ERR_BAD_ARG }
                 if out_cap < 1u32 { return abi_vtable.SVC_ERR_TOO_SMALL }

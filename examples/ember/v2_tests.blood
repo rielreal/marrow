@@ -3350,6 +3350,8 @@ priv layer V2tGatedCloseWorldWrite(
     fn entity_set_pose(entity: ai.EntityId, x: f64, y: f64, z: f64, yaw: f32, pitch: f32) -> bool { provide { marrow.SimHost(s) } { marrow.WorldWrite.entity_set_pose(entity, x, y, z, yaw, pitch) } }
     fn act(player_id: u32, a: marrow.Act) -> marrow.ActReply { provide { marrow.SimHost(s) } { marrow.WorldWrite.act(player_id, a) } }
     fn entity_set_velocity(entity: ai.EntityId, vx: f32, vy: f32, vz: f32) -> bool { provide { marrow.SimHost(s) } { marrow.WorldWrite.entity_set_velocity(entity, vx, vy, vz) } }
+    fn component_merge(base_meta_id: u32, overlay_mcp1: [u8]) -> u32 { provide { marrow.SimHost(s) } { marrow.WorldWrite.component_merge(base_meta_id, overlay_mcp1) } }
+    fn player_slot_container_extract(player_id: u32, slot: u16, item_hash: u64, meta_id: u32, max_count: u32) -> u32 { provide { marrow.SimHost(s) } { marrow.WorldWrite.player_slot_container_extract(player_id, slot, item_hash, meta_id, max_count) } }
 }
 
 priv fn v2t_forge_interact_event(player_id: u32, dim: i32, x: i32, y: i32, z: i32) -> marrow.EventContext {
